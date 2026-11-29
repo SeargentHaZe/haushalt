@@ -8,12 +8,12 @@
 <link rel="icon" href="icon-192.png">
 <title>Mira</title>
 <style>
-:root{--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--text:#f4f0ff;--muted:#b0a8cf;--pur:#8b5cf6;--tur:#2dd4bf;--grad:linear-gradient(135deg,#7c3aed,#14b8a6);color-scheme:dark}
+:root{--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.12);--text:#f6f1ee;--muted:#b6aeb8;--pur:#e0a088;--tur:#5eead4;--grad:linear-gradient(135deg,#e7a48a,#c97b66 45%,#2bb8a8);color-scheme:dark}
 *{box-sizing:border-box}
 html{font-size:clamp(16px,4.2vw,22px)}
 @media(min-width:900px){html{font-size:clamp(15px,1.5vw,24px)}}
 html,body{height:100%;margin:0;overflow:hidden}
-body{color:var(--text);font:1rem/1.4 system-ui,"Segoe UI",Roboto,sans-serif;background:radial-gradient(70% 50% at 0% 0%,rgba(124,58,237,.55),transparent 60%),radial-gradient(70% 50% at 100% 100%,rgba(20,184,166,.40),transparent 60%),#0f0a24}
+body{color:var(--text);font:1rem/1.4 system-ui,"Segoe UI",Roboto,sans-serif;background:radial-gradient(70% 45% at 10% 0%,rgba(224,160,136,.30),transparent 60%),radial-gradient(70% 50% at 100% 100%,rgba(45,212,191,.22),transparent 60%),linear-gradient(180deg,#0d1124,#070912)}
 .app{height:100%;display:flex;flex-direction:column;gap:.6rem;padding:max(.7rem,env(safe-area-inset-top)) .9rem max(.7rem,env(safe-area-inset-bottom))}
 header{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
 .brand{display:flex;align-items:center;gap:.5rem}
@@ -21,18 +21,20 @@ h1{margin:0;font-size:1.8rem;background:var(--grad);-webkit-background-clip:text
 .clockbox{text-align:right;line-height:1.1;margin-left:auto}
 #clock{font-size:2rem;font-weight:700}
 #date{color:var(--muted);font-size:.8rem}
-.voice{display:flex;align-items:center;gap:.8rem;background:var(--card);border:1px solid var(--line);border-radius:1.2rem;padding:.7rem .9rem}
+.voice{display:flex;align-items:center;gap:.8rem;background:linear-gradient(135deg,rgba(224,160,136,.12),rgba(45,212,191,.08));border:1px solid var(--line);border-radius:1.4rem;padding:.5rem .9rem;backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .vtext{flex:1;min-width:0}
 #state{font-size:1rem}
 #heard{color:var(--muted);font-size:.85rem;min-height:1.2em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#talk{width:3.6rem;height:3.6rem;border-radius:50%;padding:0;font-size:1.6rem;flex:none}
-#talk.listen{animation:p 1.2s infinite}
+#talk{width:5.6rem;height:8.6rem;border-radius:1rem;padding:0;flex:none;background:transparent;margin:-.4rem 0}
+#talk.listen{animation:none}
+#bot,#bot svg{width:100%;height:100%;display:block;overflow:visible}
+@media(min-width:900px){#talk{width:6.5rem;height:10rem}}
 #mic{font-size:.85rem;padding:.5rem .8rem;flex:none}
 nav.tabs{display:flex;gap:.4rem}
 nav.tabs button{flex:1;background:transparent;border:1px solid var(--line);color:var(--muted);padding:.55rem .4rem;font-weight:600}
 nav.tabs button[aria-selected="true"]{background:var(--grad);color:#fff;border-color:transparent}
 main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:1.2rem;padding:.9rem 1rem;display:none;flex-direction:column;min-height:0;min-width:0}
+.card{background:var(--card);backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.2);border:1px solid var(--line);border-radius:1.4rem;padding:.9rem 1rem;display:none;flex-direction:column;min-height:0;min-width:0}
 .card.active{display:flex}
 @media(min-width:900px){nav.tabs{display:none}main{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr);gap:1rem}.card{display:flex}}
 h2{margin:0 0 .5rem;font-size:1.25rem}
@@ -49,12 +51,12 @@ button.x{background:transparent;border:0;color:var(--muted);font-size:1.6rem;pad
 .bar{display:flex;gap:.6rem;margin-top:.7rem;flex-wrap:wrap}
 .muted{color:var(--muted);margin:.3rem 0}
 #log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:.6rem;padding:.2rem 0 .5rem;min-height:0}
-.b{max-width:90%;padding:.65rem .9rem;border-radius:1rem;background:rgba(139,92,246,.22);border:1px solid rgba(139,92,246,.35);white-space:pre-wrap;overflow-wrap:anywhere;font-size:1.05rem}
+.b{max-width:90%;padding:.65rem .9rem;border-radius:1rem;background:rgba(224,160,136,.16);border:1px solid rgba(224,160,136,.32);white-space:pre-wrap;overflow-wrap:anywhere;font-size:1.05rem}
 .b.me{align-self:flex-end;background:rgba(45,212,191,.18);border-color:rgba(45,212,191,.4)}
 .b a{color:var(--tur)}
 .in{display:flex;gap:.6rem;margin-top:.4rem}
 #q{flex:1;min-width:0;font:inherit;font-size:1.05rem;padding:.75rem .9rem;border-radius:.9rem;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--text)}
-.dot{width:1rem;height:1rem;border-radius:50%;background:#6b5fa3;flex:none}
+.dot{width:1rem;height:1rem;border-radius:50%;background:#7a6a6e;flex:none}
 .dot.on{background:var(--tur);animation:p 1.8s infinite}
 @keyframes p{0%{box-shadow:0 0 0 0 rgba(45,212,191,.6)}70%{box-shadow:0 0 0 .9rem rgba(45,212,191,0)}100%{box-shadow:0 0 0 0 rgba(45,212,191,0)}}
 @media(prefers-reduced-motion:reduce){.dot.on,#talk.listen{animation:none}}
@@ -62,8 +64,8 @@ button.x{background:transparent;border:0;color:var(--muted);font-size:1.6rem;pad
 #timers{display:flex;gap:.4rem;flex-wrap:wrap}
 #timers.empty{display:none}
 .chip{background:rgba(45,212,191,.16);border:1px solid rgba(45,212,191,.5);color:var(--text);padding:.45rem .8rem;border-radius:2rem;font-size:1.1rem;font-variant-numeric:tabular-nums}
-.chip.sw{background:rgba(139,92,246,.2);border-color:rgba(139,92,246,.6)}
-#stage{position:fixed;inset:0;z-index:8;background:radial-gradient(60% 50% at 50% 40%,rgba(124,58,237,.45),transparent 70%),rgba(10,6,28,.96);display:none;align-items:center;justify-content:center;padding:1rem;overflow:hidden}
+.chip.sw{background:rgba(224,160,136,.18);border-color:rgba(224,160,136,.55)}
+#stage{position:fixed;inset:0;z-index:8;background:radial-gradient(60% 50% at 50% 40%,rgba(224,160,136,.28),transparent 70%),rgba(7,9,18,.96);display:none;align-items:center;justify-content:center;padding:1rem;overflow:hidden}
 #stage.show{display:flex}
 #stageclose{position:absolute;top:max(.8rem,env(safe-area-inset-top));right:.8rem;z-index:2}
 #stagebox{width:100%;max-width:40rem;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1rem}
@@ -96,7 +98,7 @@ body.night .app{filter:brightness(.35)}
 #notes .row{font-size:1.05rem}
 textarea.cfg,input.cfg,select.cfg{width:100%;font:inherit;font-size:.95rem;padding:.6rem;border-radius:.7rem;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--text)}
 textarea.cfg{min-height:8rem}
-#toast{position:fixed;left:.9rem;right:.9rem;bottom:max(1rem,env(safe-area-inset-bottom));background:#241a52;border:1px solid rgba(139,92,246,.6);border-radius:1rem;padding:.8rem 1rem;white-space:pre-wrap;font-size:1.05rem;max-height:40vh;overflow:auto;z-index:4;display:none}
+#toast{position:fixed;left:.9rem;right:.9rem;bottom:max(1rem,env(safe-area-inset-bottom));background:#1a1d2e;border:1px solid rgba(224,160,136,.5);border-radius:1rem;padding:.8rem 1rem;white-space:pre-wrap;font-size:1.05rem;max-height:40vh;overflow:auto;z-index:4;display:none}
 #toast.show{display:block}
 @media(min-width:900px){#toast{display:none!important}}
 #menu{position:fixed;top:0;right:0;bottom:0;width:min(30rem,92vw);background:#17103a;border-left:1px solid var(--line);padding:1rem 1.2rem;overflow:auto;transform:translateX(105%);transition:transform .25s;z-index:5}
@@ -116,7 +118,7 @@ textarea.cfg{min-height:8rem}
   <button class="ghost" id="menubtn" aria-label="Menü">☰</button>
  </header>
  <section class="voice" aria-live="polite">
-  <button id="talk" aria-label="Jetzt sprechen" title="Jetzt sprechen">🎤</button>
+  <button id="talk" class="botbtn" aria-label="Mira antippen und sprechen" title="Antippen und sprechen"><div id="bot" data-state="idle"><svg viewBox="62 46 276 432" aria-hidden="true"></svg></div></button>
   <div class="vtext"><div id="state">Mikrofon aus</div><div id="heard"></div></div>
   <button class="alt" id="mic">Einschalten</button>
  </section>
@@ -357,6 +359,7 @@ say("Hallo, ich bin Mira. Ich führe eure Einkaufsliste und eure Termine und suc
 <script src="nlu.js"></script>
 <script src="wake.js"></script>
 <script src="extras.js"></script>
+<script src="robot.js"></script>
 <script>
 (()=>{
  const menu=$("#menu");
