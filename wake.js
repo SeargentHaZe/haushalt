@@ -257,6 +257,14 @@
     setState(SR ? "Schalte zuerst das Mikrofon ein." : "Dieser Browser hat keine Spracherkennung. Schalte das Mikrofon ein und sag „Hey Mira“.");
   };
 
+  // Für andere Teile (z. B. das Aufgaben-Rad): einmal ohne Weckwort zuhören
+  window.miraListen = () => {
+    if (mode !== "idle") return false;
+    if (useGoogle.checked && SR && !googleBroken) { beep(880); startGoogle(); return true; }
+    if (on) { beep(880); startVoskCmd(); return true; }
+    return false;
+  };
+
   // Station: Bildschirm anlassen und Mikrofon wiederbeleben
   document.addEventListener("visibilitychange", async () => {
     if (!on || document.visibilityState !== "visible") return;

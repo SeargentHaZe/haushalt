@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f0a24">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: https://de.wikipedia.org https://de.wikibooks.org; img-src 'self' data:; style-src 'unsafe-inline'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: https://de.wikipedia.org https://de.wikibooks.org https://api.open-meteo.com https://geocoding-api.open-meteo.com; img-src 'self' data:; style-src 'unsafe-inline'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <title>Mira</title>
@@ -59,6 +59,43 @@ button.x{background:transparent;border:0;color:var(--muted);font-size:1.6rem;pad
 @keyframes p{0%{box-shadow:0 0 0 0 rgba(45,212,191,.6)}70%{box-shadow:0 0 0 .9rem rgba(45,212,191,0)}100%{box-shadow:0 0 0 0 rgba(45,212,191,0)}}
 @media(prefers-reduced-motion:reduce){.dot.on,#talk.listen{animation:none}}
 :focus-visible{outline:3px solid var(--tur);outline-offset:2px}
+#timers{display:flex;gap:.4rem;flex-wrap:wrap}
+#timers.empty{display:none}
+.chip{background:rgba(45,212,191,.16);border:1px solid rgba(45,212,191,.5);color:var(--text);padding:.45rem .8rem;border-radius:2rem;font-size:1.1rem;font-variant-numeric:tabular-nums}
+.chip.sw{background:rgba(139,92,246,.2);border-color:rgba(139,92,246,.6)}
+#stage{position:fixed;inset:0;z-index:8;background:radial-gradient(60% 50% at 50% 40%,rgba(124,58,237,.45),transparent 70%),rgba(10,6,28,.96);display:none;align-items:center;justify-content:center;padding:1rem;overflow:hidden}
+#stage.show{display:flex}
+#stageclose{position:absolute;top:max(.8rem,env(safe-area-inset-top));right:.8rem;z-index:2}
+#stagebox{width:100%;max-width:40rem;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1rem}
+#stage .sub{color:var(--muted);font-size:1.2rem}
+#stage .big{font-size:2.6rem;font-weight:800;line-height:1.15;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+#stage .hint{color:var(--muted);font-size:.95rem}
+#stage .result{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+.alarm{cursor:pointer;animation:pulse 1s infinite alternate}
+.alarm .big{font-size:3rem!important}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.05)}}
+.wheelwrap{position:relative;width:min(88vw,62vh,30rem);aspect-ratio:1;cursor:pointer;margin-top:1.4rem}
+.wheel{width:100%;height:100%;filter:drop-shadow(0 0 1.2rem rgba(139,92,246,.6))}
+.pointer{position:absolute;left:50%;top:-.6rem;transform:translateX(-50%);width:0;height:0;border-left:1rem solid transparent;border-right:1rem solid transparent;border-top:2rem solid #fff;z-index:1;filter:drop-shadow(0 .2rem .3rem rgba(0,0,0,.5))}
+.dicerow{display:flex;gap:2rem;justify-content:center;min-height:9rem;align-items:center}
+.die-scene{width:7rem;height:7rem;perspective:40rem}
+.die{width:100%;height:100%;position:relative;transform-style:preserve-3d}
+.die .face{position:absolute;inset:0;background:linear-gradient(145deg,#fff,#e8e2ff);border-radius:1rem;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:.8rem;box-shadow:inset 0 0 .8rem rgba(0,0,0,.25);backface-visibility:hidden}
+.die .pip{width:1.1rem;height:1.1rem;border-radius:50%;background:#2a1b5e;align-self:center;justify-self:center}
+.die .front{transform:translateZ(3.5rem)}.die .back{transform:rotateY(180deg) translateZ(3.5rem)}
+.die .right{transform:rotateY(90deg) translateZ(3.5rem)}.die .left{transform:rotateY(-90deg) translateZ(3.5rem)}
+.die .top{transform:rotateX(90deg) translateZ(3.5rem)}.die .bottom{transform:rotateX(-90deg) translateZ(3.5rem)}
+.coinbox{perspective:50rem}
+.coin{width:9rem;height:9rem;position:relative;transform-style:preserve-3d;margin:2rem auto}
+.cface{position:absolute;inset:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;backface-visibility:hidden;background:radial-gradient(circle at 35% 30%,#fff3b0,#f5b301 55%,#b07800);border:.4rem solid #d99a00;box-shadow:inset 0 0 1rem rgba(0,0,0,.35);color:#5a3c00}
+.cface span{font-size:3rem;font-weight:800;line-height:1}.cface b{font-size:1.1rem}
+.cface.tails{transform:rotateX(180deg)}
+.cookbox .step{font-size:1.8rem;line-height:1.35;font-weight:600;max-height:55vh;overflow:auto}
+body.night .app{filter:brightness(.35)}
+#notes .row{font-size:1.05rem}
+textarea.cfg,input.cfg{width:100%;font:inherit;font-size:.95rem;padding:.6rem;border-radius:.7rem;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--text)}
+textarea.cfg{min-height:8rem}
 #toast{position:fixed;left:.9rem;right:.9rem;bottom:max(1rem,env(safe-area-inset-bottom));background:#241a52;border:1px solid rgba(139,92,246,.6);border-radius:1rem;padding:.8rem 1rem;white-space:pre-wrap;font-size:1.05rem;max-height:40vh;overflow:auto;z-index:4;display:none}
 #toast.show{display:block}
 @media(min-width:900px){#toast{display:none!important}}
@@ -83,6 +120,7 @@ button.x{background:transparent;border:0;color:var(--muted);font-size:1.6rem;pad
   <div class="vtext"><div id="state">Mikrofon aus</div><div id="heard"></div></div>
   <button class="alt" id="mic">Einschalten</button>
  </section>
+ <div id="timers" class="empty" aria-live="polite"></div>
  <nav class="tabs" role="tablist">
   <button role="tab" data-tab="list" aria-selected="true">🛒 Liste</button>
   <button role="tab" data-tab="ev" aria-selected="false">📅 Termine</button>
@@ -91,20 +129,30 @@ button.x{background:transparent;border:0;color:var(--muted);font-size:1.6rem;pad
  <main>
   <section class="card active" data-panel="list"><h2>🛒 Einkaufsliste</h2><div id="list" class="scroll"></div>
    <div class="bar"><button id="send">Liste teilen</button><button class="alt" id="clean">Erledigte entfernen</button></div></section>
-  <section class="card" data-panel="ev"><h2>📅 Termine</h2><div id="ev" class="scroll"></div></section>
+  <section class="card" data-panel="ev"><h2>📅 Termine</h2><div id="ev" class="scroll"></div><h2 style="margin-top:.8rem">📌 Notizen</h2><div id="notes" class="scroll"></div></section>
   <section class="card" data-panel="chat"><h2>💬 Mira</h2><div id="log"></div>
    <div class="in"><input id="q" type="text" autocomplete="off" autocapitalize="off" maxlength="300" placeholder="Hier tippen oder diktieren"><button id="go">Senden</button></div></section>
  </main>
 </div>
 <div id="toast" role="status"></div>
+<div id="stage" role="dialog" aria-live="assertive"><button class="ghost" id="stageclose" aria-label="Schließen">✕</button><div id="stagebox"></div></div>
 <aside id="menu">
  <div class="mh"><h2>Menü</h2><button class="ghost" id="menuclose" aria-label="Schließen">✕</button></div>
  <h3>Spracheingabe</h3>
  <label class="opt"><input type="checkbox" id="google" checked> Befehl nach „Hey Mira“ mit der Android-Spracherkennung verstehen (genauer, der Befehl geht dafür an Google). Aus: alles offline auf dem Handy.</label>
  <label class="opt"><input type="checkbox" id="speak" checked> Antworten laut vorlesen</label>
  <label class="opt"><input type="checkbox" id="autostart"> Mikrofon beim Öffnen automatisch einschalten (für die feste Station)</label>
+ <label class="opt"><input type="checkbox" id="night" checked> Nachtmodus: Bildschirm von 22 bis 6 Uhr abdunkeln (Tippen macht kurz hell)</label>
  <label class="opt"><input type="checkbox" id="showheard" checked> Erkanntes kurz anzeigen (wird nicht gespeichert)</label>
  <label class="opt"><input type="checkbox" id="auto" checked> Beim Tippen oder Diktieren nach einer Pause automatisch senden. Oder am Ende „senden“ sagen.</label>
+ <h3>Aufgaben-Rad</h3>
+ <p class="muted">Eine Aufgabe pro Zeile (2 bis 12).</p>
+ <textarea class="cfg" id="wheeltasks" aria-label="Aufgaben auf dem Rad"></textarea>
+ <p class="muted">Namen für „Wer ist dran?“, einer pro Zeile.</p>
+ <textarea class="cfg" id="wheelnames" aria-label="Namen für Wer ist dran"></textarea>
+ <div class="bar"><button class="ghost" id="testwheel">Rad anzeigen</button></div>
+ <h3>Wetter</h3>
+ <input class="cfg" id="city" placeholder="Stadt, z. B. Hildesheim" aria-label="Stadt für das Wetter">
  <h3>Anzeige</h3>
  <button class="ghost" id="fs">Vollbild (ohne Adressleiste)</button>
  <h3>Daten</h3>
@@ -118,12 +166,20 @@ button.x{background:transparent;border:0;color:var(--muted);font-size:1.6rem;pad
  <h3>Termine</h3>
  <ul><li>„Termin morgen um zehn Uhr Zahnarzt“</li><li>„Erinnere mich am dritten Dezember um halb vier an den Friseur“</li><li>„Welche Termine habe ich“ oder „Was habe ich morgen“</li><li>„Lösche Termin Zahnarzt“</li></ul>
  <p class="muted">Uhrzeiten von 1 bis 5 Uhr nehme ich als nachmittags. Sag „morgens“, wenn du die Nacht oder den frühen Morgen meinst.</p>
+ <h3>Timer und Stoppuhr</h3>
+ <ul><li>„Timer 10 Minuten Nudeln“, „Timer eine halbe Stunde“</li><li>„Wie lange noch?“, „Timer stopp“</li><li>„Erinnere mich in 20 Minuten an die Wäsche“</li><li>„Stoppuhr starten“, „Stoppuhr stopp“, „Stoppuhr weiter“, „Stoppuhr zurücksetzen“</li><li>Bei einem Alarm: „Hey Mira, stopp“ oder auf den Bildschirm tippen</li></ul>
+ <h3>Rad, Würfel, Münze</h3>
+ <ul><li>„Zeig mir das Rad“, dann „los“</li><li>„Wer ist dran?“ (Namen im Menü oder „Füge Anna zu den Namen hinzu“)</li><li>„Füge Fenster putzen zum Rad hinzu“, „Entferne Staubsaugen vom Rad“</li><li>„Würfeln“, „Würfle mit zwei Würfeln“, „Wirf eine Münze“</li></ul>
+ <h3>Haushalt</h3>
+ <ul><li>„Balus Käfig ist gereinigt“, „Katze gefüttert“</li><li>„Wann wurde der Käfig zuletzt gereinigt?“, „Was wurde heute erledigt?“</li><li>„Notiere Handwerker kommt Dienstag“, „Zeig Notizen“, „Lösche Notiz Handwerker“</li></ul>
+ <h3>Wetter, Rechnen und mehr</h3>
+ <ul><li>„Wie wird das Wetter morgen?“, „Wetter in Hannover“, „Brauche ich einen Schirm?“</li><li>„Was ist 17 mal 23“, „20 Prozent von 80“, „Wie viel sind 250 Gramm in Kilo“, „2 Tassen in Milliliter“</li><li>„Wie viele Tage bis Weihnachten?“, „Wie spät ist es?“</li><li>„Nachtmodus an / aus“</li></ul>
  <h3>Rezepte und Wissen</h3>
- <ul><li>„Rezept Kürbissuppe“ oder „Wie koche ich Gulasch“</li><li>„Was ist Quinoa“, „Wer war Goethe“, „Suche Hildesheim“</li></ul>
+ <ul><li>„Rezept Kürbissuppe“ oder „Wie koche ich Gulasch“, danach „Kochmodus“: Mira liest Schritt für Schritt vor („weiter“, „zurück“, „Zutaten“)</li><li>„Was ist Quinoa“, „Wer war Goethe“, „Suche Hildesheim“</li></ul>
  <h3>Sonstiges</h3>
  <ul><li>„Hilfe“ zeigt eine Kurzfassung im Chat</li><li>Kaufen und Bestellen kann Mira nicht, und das bleibt so</li></ul>
  <h3>Datenschutz</h3>
- <p class="muted">Liste und Termine bleiben im Browser dieses Handys. „Hey Mira“ wird offline erkannt. Ist die Android-Spracherkennung an, geht nur der Befehl nach dem Piepton zur Erkennung an Google. Wissensfragen gehen an Wikipedia bzw. Wikibooks.</p>
+ <p class="muted">Liste und Termine bleiben im Browser dieses Handys. „Hey Mira“ wird offline erkannt. Ist die Android-Spracherkennung an, geht nur der Befehl nach dem Piepton zur Erkennung an Google. Wissensfragen gehen an Wikipedia bzw. Wikibooks, Wetterabfragen mit dem Ortsnamen an Open-Meteo.</p>
 </aside>
 <script>
 const $=s=>document.querySelector(s);
@@ -141,7 +197,7 @@ const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 
 // Optionen merken
-for(const id of ["auto","showheard","google","speak","autostart"]){const c=$("#"+id);
+for(const id of ["auto","showheard","google","speak","autostart","night"]){const c=$("#"+id);
  try{const v=localStorage.getItem("mira."+id);if(v!==null)c.checked=v==="1"}catch(e){}
  c.addEventListener("change",()=>{try{localStorage.setItem("mira."+id,c.checked?"1":"0")}catch(e){}})}
 
@@ -236,9 +292,9 @@ async function recipe(t){
   const first=t.split(" ")[0];
   const pick=hits.find(h=>h.toLowerCase().includes(first))||hits[0];
   const p=await jget(WB+"action=parse&prop=text&redirects=1&disableeditsection=1&page="+encodeURIComponent(pick));
-  let x=htmlToText(p.parse.text["*"]);if(x.length>4000)x=x.slice(0,4000)+" …";
+  let x=htmlToText(p.parse.text["*"]);window.miraLastRecipe={title:short(pick),text:x};if(x.length>4000)x=x.slice(0,4000)+" …";
   const more=hits.filter(h=>h!==pick).slice(0,3).map(short);
-  say(short(pick)+"\n\n"+x+"\n\nQuelle: Wikibooks Kochbuch (CC BY-SA)"+(more.length?"\nWeitere Treffer: "+more.join(", ")+". Sag zum Beispiel: Rezept "+more[0]:""),
+  say(short(pick)+"\n\n"+x+"\n\nQuelle: Wikibooks Kochbuch (CC BY-SA)\nSag „Kochmodus“, dann lese ich Schritt für Schritt vor."+(more.length?"\nWeitere Treffer: "+more.join(", ")+". Sag zum Beispiel: Rezept "+more[0]:""),
    "https://de.wikibooks.org/wiki/"+encodeURIComponent(pick.replace(/ /g,"_")).replace(/%2F/g,"/"),false,"Rezept auf Wikibooks öffnen");
  }catch(e){fallbackSearch(t+" Rezept")}
 }
@@ -298,6 +354,7 @@ say("Hallo, ich bin Mira. Ich führe eure Einkaufsliste und eure Termine und suc
 <script src="vosk.js"></script>
 <script src="nlu.js"></script>
 <script src="wake.js"></script>
+<script src="extras.js"></script>
 <script>
 (()=>{
  const menu=$("#menu");

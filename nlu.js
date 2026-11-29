@@ -176,4 +176,5 @@
   }
 
   window.handle = handle;
+  window.miraNLU = { numw, when, clean };
 })();
