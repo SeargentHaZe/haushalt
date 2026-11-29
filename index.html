@@ -75,8 +75,8 @@ button.x{background:transparent;border:0;color:var(--muted);font-size:1.6rem;pad
 .alarm{cursor:pointer;animation:pulse 1s infinite alternate}
 .alarm .big{font-size:3rem!important}
 @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.05)}}
-.wheelwrap{position:relative;width:min(88vw,62vh,30rem);aspect-ratio:1;cursor:pointer;margin-top:1.4rem}
-.wheel{width:100%;height:100%;filter:drop-shadow(0 0 1.2rem rgba(139,92,246,.6))}
+.wheelwrap{position:relative;width:min(86vw,58dvh,30rem);height:min(86vw,58dvh,30rem);flex:none;cursor:pointer;margin:1.4rem auto 0}
+.wheel{display:block;width:100%;height:100%;filter:drop-shadow(0 0 1.2rem rgba(139,92,246,.6))}
 .pointer{position:absolute;left:50%;top:-.6rem;transform:translateX(-50%);width:0;height:0;border-left:1rem solid transparent;border-right:1rem solid transparent;border-top:2rem solid #fff;z-index:1;filter:drop-shadow(0 .2rem .3rem rgba(0,0,0,.5))}
 .dicerow{display:flex;gap:2rem;justify-content:center;min-height:9rem;align-items:center}
 .die-scene{width:7rem;height:7rem;perspective:40rem}
@@ -94,7 +94,7 @@ button.x{background:transparent;border:0;color:var(--muted);font-size:1.6rem;pad
 .cookbox .step{font-size:1.8rem;line-height:1.35;font-weight:600;max-height:55vh;overflow:auto}
 body.night .app{filter:brightness(.35)}
 #notes .row{font-size:1.05rem}
-textarea.cfg,input.cfg{width:100%;font:inherit;font-size:.95rem;padding:.6rem;border-radius:.7rem;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--text)}
+textarea.cfg,input.cfg,select.cfg{width:100%;font:inherit;font-size:.95rem;padding:.6rem;border-radius:.7rem;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--text)}
 textarea.cfg{min-height:8rem}
 #toast{position:fixed;left:.9rem;right:.9rem;bottom:max(1rem,env(safe-area-inset-bottom));background:#241a52;border:1px solid rgba(139,92,246,.6);border-radius:1rem;padding:.8rem 1rem;white-space:pre-wrap;font-size:1.05rem;max-height:40vh;overflow:auto;z-index:4;display:none}
 #toast.show{display:block}
@@ -140,6 +140,8 @@ textarea.cfg{min-height:8rem}
  <div class="mh"><h2>Menü</h2><button class="ghost" id="menuclose" aria-label="Schließen">✕</button></div>
  <h3>Spracheingabe</h3>
  <label class="opt"><input type="checkbox" id="google" checked> Befehl nach „Hey Mira“ mit der Android-Spracherkennung verstehen (genauer, der Befehl geht dafür an Google). Aus: alles offline auf dem Handy.</label>
+ <label class="opt" style="flex-direction:column;gap:.3rem">Empfindlichkeit für „Hey Mira“
+  <select id="wakelevel" class="cfg"><option value="loose">Locker: reagiert leichter, auch auf „Mira“ allein</option><option value="normal" selected>Normal</option><option value="strict">Streng: nur „Hey Mira“ oder „Hallo Mira“, gut bei laufendem Fernseher</option></select></label>
  <label class="opt"><input type="checkbox" id="speak" checked> Antworten laut vorlesen</label>
  <label class="opt"><input type="checkbox" id="autostart"> Mikrofon beim Öffnen automatisch einschalten (für die feste Station)</label>
  <label class="opt"><input type="checkbox" id="night" checked> Nachtmodus: Bildschirm von 22 bis 6 Uhr abdunkeln (Tippen macht kurz hell)</label>

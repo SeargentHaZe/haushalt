@@ -11,7 +11,11 @@
   const IDLE = "Ich höre auf „Hey Mira“";
   // Nur diese Wörter darf das Weckwort-Modell erkennen. Alles andere wird zu [unk].
   const GRAMMAR = JSON.stringify(["hey mira", "hallo mira", "mira", "[unk]"]);
-  const MIN_CONF = 0.6;     // Mindest-Sicherheit für „mira“, höher = weniger Fehlalarme
+  // Empfindlichkeit des Weckworts: Mindest-Sicherheit und ob „Hey/Hallo“ dabei sein muss
+  const LEVELS = { loose: { conf: 0.45, full: false }, normal: { conf: 0.65, full: false }, strict: { conf: 0.82, full: true } };
+  const levelSel = $("#wakelevel");
+  try { const v = localStorage.getItem("mira.wakelevel"); if (v && LEVELS[v]) levelSel.value = v; } catch (e) {}
+  levelSel.addEventListener("change", () => { try { localStorage.setItem("mira.wakelevel", levelSel.value); } catch (e) {} });
   const CMD_MS = 8000;      // so lange wird nach dem Piepton auf den Befehl gewartet (offline)
   const WORKLET = 'class P extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(4096);this.n=0}' +
     'process(i){const c=i[0]&&i[0][0];if(c){for(let k=0;k<c.length;k++){this.b[this.n++]=c[k];if(this.n===4096){this.port.postMessage(this.b,[this.b.buffer]);this.b=new Float32Array(4096);this.n=0}}}return true}}' +
@@ -106,9 +110,12 @@
     const text = (r.text || "").trim();
     const clean = text.replace(/\[unk\]/g, "").replace(/\s+/g, " ").trim();
     if (clean) shown(clean);
-    if (!/(^|\s)mira(\s|$)/.test(text)) return;
-    const w = Array.isArray(r.result) ? r.result.find(x => x.word === "mira") : null;
-    if (w && typeof w.conf === "number" && w.conf < MIN_CONF) return;
+    const lv = LEVELS[levelSel.value] || LEVELS.normal;
+    const hit = text.match(lv.full ? /(?:^|\s)(hey|hallo) mira(?:\s|$)/ : /(?:^|\s)mira(?:\s|$)/);
+    if (!hit) return;
+    const words = Array.isArray(r.result) ? r.result : [];
+    const need = lv.full ? [hit[1], "mira"] : ["mira"];
+    for (const n of need) { const w = words.find(x => x.word === n); if (w && typeof w.conf === "number" && w.conf < lv.conf) return; }
     onWake();
   }
   function onWake() {
@@ -167,7 +174,7 @@
         };
         sr.onend = finish;
         sr.start();
-        safety = setTimeout(() => { try { sr && sr.abort(); } catch (e) {} finish(); }, 15000);
+        safety = setTimeout(() => { try { sr && sr.abort(); } catch (e) {} finish(); }, 9000); // bei laufendem Fernseher nicht endlos mithören
       } catch (e) {
         console.error(e); googleBroken = true; finish();
       }
