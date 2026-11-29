@@ -2,86 +2,119 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f0a24">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: https://de.wikipedia.org https://de.wikibooks.org; img-src 'self' data:; style-src 'unsafe-inline'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <title>Mira</title>
 <style>
 :root{--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--text:#f4f0ff;--muted:#b0a8cf;--pur:#8b5cf6;--tur:#2dd4bf;--grad:linear-gradient(135deg,#7c3aed,#14b8a6);color-scheme:dark}
 *{box-sizing:border-box}
-html{font-size:clamp(15px,1.5vw,24px)}
+html{font-size:clamp(16px,4.2vw,22px)}
+@media(min-width:900px){html{font-size:clamp(15px,1.5vw,24px)}}
 html,body{height:100%;margin:0;overflow:hidden}
-body{color:var(--text);font:1rem/1.4 system-ui,"Segoe UI",Roboto,sans-serif;background:radial-gradient(60% 70% at 8% 0%,rgba(124,58,237,.55),transparent 60%),radial-gradient(55% 65% at 100% 100%,rgba(20,184,166,.40),transparent 60%),#0f0a24}
-.app{height:100%;display:grid;grid-template-rows:auto 1fr;gap:.9rem;padding:.9rem 1.2rem}
-header{display:flex;align-items:center;justify-content:space-between;gap:1rem}
-.brand{display:flex;align-items:center;gap:.7rem}
-h1{margin:0;font-size:2.2rem;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.02em}
-.clockbox{text-align:center;line-height:1.1}
-#clock{font-size:2.4rem;font-weight:700}
-#date{color:var(--muted)}
-.ctl{display:flex;align-items:center;gap:.7rem;max-width:42vw;justify-content:flex-end;flex-wrap:wrap}
-#state{color:var(--muted);font-size:.85rem;text-align:right}
-main{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:1rem;min-height:0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:1.2rem;padding:1rem 1.1rem;display:flex;flex-direction:column;min-height:0}
-h2{margin:0 0 .6rem;font-size:1.3rem}
+body{color:var(--text);font:1rem/1.4 system-ui,"Segoe UI",Roboto,sans-serif;background:radial-gradient(70% 50% at 0% 0%,rgba(124,58,237,.55),transparent 60%),radial-gradient(70% 50% at 100% 100%,rgba(20,184,166,.40),transparent 60%),#0f0a24}
+.app{height:100%;display:flex;flex-direction:column;gap:.6rem;padding:max(.7rem,env(safe-area-inset-top)) .9rem max(.7rem,env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+.brand{display:flex;align-items:center;gap:.5rem}
+h1{margin:0;font-size:1.8rem;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.02em}
+.clockbox{text-align:right;line-height:1.1;margin-left:auto}
+#clock{font-size:2rem;font-weight:700}
+#date{color:var(--muted);font-size:.8rem}
+.voice{display:flex;align-items:center;gap:.8rem;background:var(--card);border:1px solid var(--line);border-radius:1.2rem;padding:.7rem .9rem}
+.vtext{flex:1;min-width:0}
+#state{font-size:1rem}
+#heard{color:var(--muted);font-size:.85rem;min-height:1.2em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#talk{width:3.6rem;height:3.6rem;border-radius:50%;padding:0;font-size:1.6rem;flex:none}
+#talk.listen{animation:p 1.2s infinite}
+#mic{font-size:.85rem;padding:.5rem .8rem;flex:none}
+nav.tabs{display:flex;gap:.4rem}
+nav.tabs button{flex:1;background:transparent;border:1px solid var(--line);color:var(--muted);padding:.55rem .4rem;font-weight:600}
+nav.tabs button[aria-selected="true"]{background:var(--grad);color:#fff;border-color:transparent}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:1.2rem;padding:.9rem 1rem;display:none;flex-direction:column;min-height:0;min-width:0}
+.card.active{display:flex}
+@media(min-width:900px){nav.tabs{display:none}main{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr);gap:1rem}.card{display:flex}}
+h2{margin:0 0 .5rem;font-size:1.25rem}
 .scroll{flex:1;overflow:auto;min-height:0}
-.row{display:flex;align-items:center;gap:.8rem;padding:.55rem 0;border-top:1px solid var(--line);font-size:1.25rem}
-.row:first-of-type{border-top:0}
-.row input{width:1.5rem;height:1.5rem;accent-color:var(--tur)}
+.row{display:flex;align-items:center;gap:.8rem;padding:.6rem 0;border-top:1px solid var(--line);font-size:1.2rem}
+.row:first-child{border-top:0}
+.row input{width:1.6rem;height:1.6rem;accent-color:var(--tur);flex:none}
+.row span{flex:1;overflow-wrap:anywhere}
 .done span{text-decoration:line-through;color:var(--muted)}
-button{font:inherit;border:0;border-radius:.8rem;padding:.65rem 1.1rem;background:var(--grad);color:#fff;font-weight:600;cursor:pointer}
+button{font:inherit;border:0;border-radius:.8rem;padding:.65rem 1.1rem;background:var(--grad);color:#fff;font-weight:600;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.5}
 button.ghost,button.alt{background:transparent;border:1px solid var(--line);color:var(--text)}
 button.x{background:transparent;border:0;color:var(--muted);font-size:1.6rem;padding:.1rem .6rem;font-weight:400}
 .bar{display:flex;gap:.6rem;margin-top:.7rem;flex-wrap:wrap}
 .muted{color:var(--muted);margin:.3rem 0}
 #log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:.6rem;padding:.2rem 0 .5rem;min-height:0}
-.b{max-width:88%;padding:.65rem .9rem;border-radius:1rem;background:rgba(139,92,246,.22);border:1px solid rgba(139,92,246,.35);white-space:pre-wrap;font-size:1.05rem}
+.b{max-width:90%;padding:.65rem .9rem;border-radius:1rem;background:rgba(139,92,246,.22);border:1px solid rgba(139,92,246,.35);white-space:pre-wrap;overflow-wrap:anywhere;font-size:1.05rem}
 .b.me{align-self:flex-end;background:rgba(45,212,191,.18);border-color:rgba(45,212,191,.4)}
 .b a{color:var(--tur)}
 .in{display:flex;gap:.6rem;margin-top:.4rem}
-#q{flex:1;font:inherit;font-size:1.1rem;padding:.8rem 1rem;border-radius:.9rem;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--text)}
-#heard{min-height:1.4em;font-size:.9rem}
-.dot{width:1.1rem;height:1.1rem;border-radius:50%;background:#6b5fa3}
+#q{flex:1;min-width:0;font:inherit;font-size:1.05rem;padding:.75rem .9rem;border-radius:.9rem;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--text)}
+.dot{width:1rem;height:1rem;border-radius:50%;background:#6b5fa3;flex:none}
 .dot.on{background:var(--tur);animation:p 1.8s infinite}
 @keyframes p{0%{box-shadow:0 0 0 0 rgba(45,212,191,.6)}70%{box-shadow:0 0 0 .9rem rgba(45,212,191,0)}100%{box-shadow:0 0 0 0 rgba(45,212,191,0)}}
-@media(prefers-reduced-motion:reduce){.dot.on{animation:none}}
+@media(prefers-reduced-motion:reduce){.dot.on,#talk.listen{animation:none}}
 :focus-visible{outline:3px solid var(--tur);outline-offset:2px}
-#menu{position:fixed;top:0;right:0;bottom:0;width:min(30rem,90vw);background:#17103a;border-left:1px solid var(--line);padding:1rem 1.2rem;overflow:auto;transform:translateX(105%);transition:transform .25s;z-index:5}
+#toast{position:fixed;left:.9rem;right:.9rem;bottom:max(1rem,env(safe-area-inset-bottom));background:#241a52;border:1px solid rgba(139,92,246,.6);border-radius:1rem;padding:.8rem 1rem;white-space:pre-wrap;font-size:1.05rem;max-height:40vh;overflow:auto;z-index:4;display:none}
+#toast.show{display:block}
+@media(min-width:900px){#toast{display:none!important}}
+#menu{position:fixed;top:0;right:0;bottom:0;width:min(30rem,92vw);background:#17103a;border-left:1px solid var(--line);padding:1rem 1.2rem;overflow:auto;transform:translateX(105%);transition:transform .25s;z-index:5}
 #menu.open{transform:none}
 .mh{display:flex;justify-content:space-between;align-items:center}
 #menu h3{margin:1.1rem 0 .3rem;font-size:1.05rem;color:var(--tur)}
 #menu ul{margin:.2rem 0 .4rem;padding-left:1.2rem}
 #menu li{margin:.25rem 0;font-size:.95rem}
 .opt{display:flex;gap:.7rem;align-items:flex-start;margin:.6rem 0;font-size:.98rem}
-.opt input{width:1.3rem;height:1.3rem;accent-color:var(--tur);margin-top:.15rem}
-#rotate{display:none;position:fixed;inset:0;z-index:9;background:#0f0a24;color:#fff;align-items:center;justify-content:center;font-size:1.6rem;text-align:center;padding:2rem}
-@media(orientation:portrait){#rotate{display:flex}}
+.opt input{width:1.3rem;height:1.3rem;accent-color:var(--tur);margin-top:.15rem;flex:none}
 </style></head>
 <body>
 <div class="app">
  <header>
   <div class="brand"><span class="dot" id="dot"></span><h1>Mira</h1></div>
   <div class="clockbox"><div id="clock">--:--</div><div id="date"></div></div>
-  <div class="ctl"><span id="state">Mikrofon aus</span><button id="mic">Mikrofon einschalten</button><button class="ghost" id="menubtn" aria-label="Menü">☰</button></div>
+  <button class="ghost" id="menubtn" aria-label="Menü">☰</button>
  </header>
+ <section class="voice" aria-live="polite">
+  <button id="talk" aria-label="Jetzt sprechen" title="Jetzt sprechen">🎤</button>
+  <div class="vtext"><div id="state">Mikrofon aus</div><div id="heard"></div></div>
+  <button class="alt" id="mic">Einschalten</button>
+ </section>
+ <nav class="tabs" role="tablist">
+  <button role="tab" data-tab="list" aria-selected="true">🛒 Liste</button>
+  <button role="tab" data-tab="ev" aria-selected="false">📅 Termine</button>
+  <button role="tab" data-tab="chat" aria-selected="false">💬 Mira</button>
+ </nav>
  <main>
-  <section class="card"><h2>🛒 Einkaufsliste</h2><div id="list" class="scroll"></div>
-   <div class="bar"><button id="send">Ans Handy senden</button><button class="alt" id="clean">Erledigte entfernen</button></div></section>
-  <section class="card"><h2>📅 Termine</h2><div id="ev" class="scroll"></div></section>
-  <section class="card"><h2>💬 Mira</h2><div id="log"></div><p class="muted" id="heard"></p>
-   <div class="in"><input id="q" type="text" autocomplete="off" autocapitalize="off" placeholder="Hey Mira … oder hier tippen"><button id="go">Senden</button></div></section>
+  <section class="card active" data-panel="list"><h2>🛒 Einkaufsliste</h2><div id="list" class="scroll"></div>
+   <div class="bar"><button id="send">Liste teilen</button><button class="alt" id="clean">Erledigte entfernen</button></div></section>
+  <section class="card" data-panel="ev"><h2>📅 Termine</h2><div id="ev" class="scroll"></div></section>
+  <section class="card" data-panel="chat"><h2>💬 Mira</h2><div id="log"></div>
+   <div class="in"><input id="q" type="text" autocomplete="off" autocapitalize="off" maxlength="300" placeholder="Hier tippen oder diktieren"><button id="go">Senden</button></div></section>
  </main>
 </div>
+<div id="toast" role="status"></div>
 <aside id="menu">
  <div class="mh"><h2>Menü</h2><button class="ghost" id="menuclose" aria-label="Schließen">✕</button></div>
+ <h3>Spracheingabe</h3>
+ <label class="opt"><input type="checkbox" id="google" checked> Befehl nach „Hey Mira“ mit der Android-Spracherkennung verstehen (genauer, der Befehl geht dafür an Google). Aus: alles offline auf dem Handy.</label>
+ <label class="opt"><input type="checkbox" id="speak" checked> Antworten laut vorlesen</label>
+ <label class="opt"><input type="checkbox" id="autostart"> Mikrofon beim Öffnen automatisch einschalten (für die feste Station)</label>
+ <label class="opt"><input type="checkbox" id="showheard" checked> Erkanntes kurz anzeigen (wird nicht gespeichert)</label>
+ <label class="opt"><input type="checkbox" id="auto" checked> Beim Tippen oder Diktieren nach einer Pause automatisch senden. Oder am Ende „senden“ sagen.</label>
  <h3>Anzeige</h3>
  <button class="ghost" id="fs">Vollbild (ohne Adressleiste)</button>
- <h3>Optionen</h3>
- <label class="opt"><input type="checkbox" id="showheard" checked> Erkanntes kurz anzeigen (nur zum Testen, wird nicht gespeichert)</label>
- <label class="opt"><input type="checkbox" id="auto" checked> Beim Tippen oder Diktieren nach einer Pause automatisch senden. Oder am Ende „senden“ sagen.</label>
+ <h3>Daten</h3>
+ <p class="muted">Liste und Termine sichern oder vom alten Tablet übernehmen.</p>
+ <div class="bar"><button class="ghost" id="export">Daten exportieren</button><button class="ghost" id="import">Daten importieren</button></div>
+ <input type="file" id="importfile" accept="application/json,.json" hidden>
  <h3>Sprachbefehle</h3>
- <p class="muted">Erst „Hey Mira“ sagen, dann den Befehl. Oder „Hey Mira“, auf den Piepton warten und dann sprechen.</p>
+ <p class="muted">„Hey Mira“ sagen, auf den Piepton warten, dann den Befehl sprechen. Oder auf 🎤 tippen und direkt sprechen.</p>
  <h3>Einkaufsliste</h3>
- <ul><li>„Setze Milch und Brot auf die Einkaufsliste“</li><li>„Ich brauche noch Eier“ oder „Wir müssen Butter besorgen“</li><li>„Streiche Milch von der Liste“</li><li>„Hake Brot ab“ oder „Ich habe Brot gekauft“</li><li>„Was steht auf der Liste“</li><li>„Sende die Liste ans Handy“</li><li>„Leere die Liste“</li></ul>
+ <ul><li>„Setze Milch und Brot auf die Einkaufsliste“</li><li>„Ich brauche noch Eier“ oder „Wir müssen Butter besorgen“</li><li>„Streiche Milch von der Liste“</li><li>„Hake Brot ab“ oder „Ich habe Brot gekauft“</li><li>„Was steht auf der Liste“</li><li>„Teile die Liste“</li><li>„Leere die Liste“</li><li>„Rückgängig“ nimmt die letzte Änderung zurück</li></ul>
  <h3>Termine</h3>
  <ul><li>„Termin morgen um zehn Uhr Zahnarzt“</li><li>„Erinnere mich am dritten Dezember um halb vier an den Friseur“</li><li>„Welche Termine habe ich“ oder „Was habe ich morgen“</li><li>„Lösche Termin Zahnarzt“</li></ul>
  <p class="muted">Uhrzeiten von 1 bis 5 Uhr nehme ich als nachmittags. Sag „morgens“, wenn du die Nacht oder den frühen Morgen meinst.</p>
@@ -89,72 +122,94 @@ button.x{background:transparent;border:0;color:var(--muted);font-size:1.6rem;pad
  <ul><li>„Rezept Kürbissuppe“ oder „Wie koche ich Gulasch“</li><li>„Was ist Quinoa“, „Wer war Goethe“, „Suche Hildesheim“</li></ul>
  <h3>Sonstiges</h3>
  <ul><li>„Hilfe“ zeigt eine Kurzfassung im Chat</li><li>Kaufen und Bestellen kann Mira nicht, und das bleibt so</li></ul>
- <p class="muted">Alle Daten bleiben auf diesem Tablet.</p>
+ <h3>Datenschutz</h3>
+ <p class="muted">Liste und Termine bleiben im Browser dieses Handys. „Hey Mira“ wird offline erkannt. Ist die Android-Spracherkennung an, geht nur der Befehl nach dem Piepton zur Erkennung an Google. Wissensfragen gehen an Wikipedia bzw. Wikibooks.</p>
 </aside>
-<div id="rotate">Bitte das Tablet quer halten</div>
 <script>
 const $=s=>document.querySelector(s);
+const MAXLEN=200;
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let items=load("mira.items",[]),events=load("mira.events",[]);
+// Gespeicherte oder importierte Daten nur in der erwarteten Form übernehmen
+const cleanItems=a=>Array.isArray(a)?a.filter(x=>x&&typeof x.t==="string"&&x.t.trim()).slice(0,500).map(x=>({t:x.t.trim().slice(0,MAXLEN),done:x.done===true})):[];
+const cleanEvents=a=>Array.isArray(a)?a.filter(x=>x&&typeof x.t==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x.d)&&(x.h===""||x.h===undefined||/^\d{2}:\d{2}$/.test(x.h))).slice(0,1000).map(x=>({d:x.d,h:x.h||"",t:x.t.trim().slice(0,MAXLEN)||"Termin"})):[];
+let items=cleanItems(load("mira.items",[])),events=cleanEvents(load("mira.events",[]));
 const pad=n=>String(n).padStart(2,"0");
 const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const wd=["So","Mo","Di","Mi","Do","Fr","Sa"];
-const days=["sonntag","montag","dienstag","mittwoch","donnerstag","freitag","samstag"];
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 
-function persist(){store("mira.items",items);store("mira.events",events);render()}
+// Optionen merken
+for(const id of ["auto","showheard","google","speak","autostart"]){const c=$("#"+id);
+ try{const v=localStorage.getItem("mira."+id);if(v!==null)c.checked=v==="1"}catch(e){}
+ c.addEventListener("change",()=>{try{localStorage.setItem("mira."+id,c.checked?"1":"0")}catch(e){}})}
+
+// Letzte Änderung merken, damit „rückgängig“ sie zurücknehmen kann
+let lastSaved=JSON.stringify({items,events}),undoState=null;
+function persist(){const now=JSON.stringify({items,events});if(now!==lastSaved){undoState=lastSaved;lastSaved=now}store("mira.items",items);store("mira.events",events);render()}
+function undoLast(){if(!undoState)return false;const d=JSON.parse(undoState);undoState=null;items=d.items;events=d.events;lastSaved=JSON.stringify({items,events});store("mira.items",items);store("mira.events",events);render();return true}
 function render(){
  const u=$("#list");u.replaceChildren();
- if(!items.length)u.append(el("p","muted","Die Liste ist leer. Sag zum Beispiel: Milch und Brot auf die Einkaufsliste."));
+ if(!items.length)u.append(el("p","muted","Die Liste ist leer. Sag zum Beispiel: Hey Mira … Milch und Brot auf die Einkaufsliste."));
  items.forEach((it,i)=>{const r=el("div","row"+(it.done?" done":""));
-  const c=el("input");c.type="checkbox";c.checked=it.done;c.onchange=()=>{it.done=c.checked;persist()};
-  const s=el("span","",it.t);s.style.flex=1;
-  const x=el("button","x","×");x.onclick=()=>{items.splice(i,1);persist()};
+  const c=el("input");c.type="checkbox";c.checked=it.done;c.setAttribute("aria-label",it.t+" abhaken");c.onchange=()=>{it.done=c.checked;persist()};
+  const s=el("span","",it.t);
+  const x=el("button","x","×");x.setAttribute("aria-label",it.t+" löschen");x.onclick=()=>{items.splice(i,1);persist()};
   r.append(c,s,x);u.append(r)});
  const e=$("#ev");e.replaceChildren();
  const up=upcoming();
- if(!up.length)e.append(el("p","muted","Keine Termine. Sag zum Beispiel: Termin morgen um 10 Uhr Zahnarzt."));
- up.forEach(v=>{const r=el("div","row");const s=el("span","",label(v)+"  "+v.t);s.style.flex=1;
-  const x=el("button","x","×");x.onclick=()=>{events.splice(events.indexOf(v),1);persist()};r.append(s,x);e.append(r)});
+ if(!up.length)e.append(el("p","muted","Keine Termine. Sag zum Beispiel: Hey Mira … Termin morgen um 10 Uhr Zahnarzt."));
+ up.forEach(v=>{const r=el("div","row");const s=el("span","",label(v)+"  "+v.t);
+  const x=el("button","x","×");x.setAttribute("aria-label","Termin "+v.t+" löschen");x.onclick=()=>{events.splice(events.indexOf(v),1);persist()};r.append(s,x);e.append(r)});
 }
 function upcoming(){const t=iso(new Date());return events.filter(v=>v.d>=t).sort((a,b)=>(a.d+a.h).localeCompare(b.d+b.h))}
 function label(v){const d=new Date(v.d+"T00:00");return wd[d.getDay()]+" "+pad(d.getDate())+"."+pad(d.getMonth()+1)+"."+(v.h?" um "+v.h+" Uhr":"")}
 
-function say(t,link,me,lab){const b=el("div","b"+(me?" me":""),t);
- if(link){b.append(document.createElement("br"));const a=el("a","",lab||"Suche öffnen");a.href=link;a.target="_blank";a.rel="noopener";b.append(a)}
- $("#log").append(b);$("#log").scrollTop=1e9}
+// Reiter (nur auf schmalen Bildschirmen sichtbar)
+function showTab(name){
+ document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===name?"true":"false"));
+ document.querySelectorAll("[data-panel]").forEach(p=>p.classList.toggle("active",p.dataset.panel===name));
+ if(name==="chat")$("#log").scrollTop=1e9;
+}
+document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+const chatVisible=()=>$('[data-panel="chat"]').classList.contains("active")||matchMedia("(min-width:900px)").matches;
 
-function when(s){
- let d=null,h="";const t0=new Date();t0.setHours(0,0,0,0);
- const add=n=>{const x=new Date(t0);x.setDate(x.getDate()+n);return x};
- s=s.replace(/übermorgen/,()=>(d=add(2),""));
- s=s.replace(/morgen/,()=>(d=add(1),""));
- s=s.replace(/heute/,()=>(d=add(0),""));
- s=s.replace(/(?:nächsten |am )?(montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)/,(_,w)=>{d=add((days.indexOf(w)-t0.getDay()+7)%7||7);return ""});
- s=s.replace(/(?:am )?(\d{1,2})\.(\d{1,2})\.?(\d{4})?/,(_,a,b,c)=>{d=new Date(c?+c:t0.getFullYear(),b-1,a);return ""});
- s=s.replace(/(?:um )?(\d{1,2})(?::(\d{2}))?\s*uhr(?:\s*(\d{2}))?/,(_,a,b,c)=>{h=pad(a)+":"+(b||c||"00");return ""});
- return{d:d?iso(d):null,h,rest:s.replace(/\b(am|um|den|für|ein|einen|bitte)\b/g," ").replace(/\s+/g," ").trim()};
+let toastT;
+function toast(t){const n=$("#toast");n.textContent=t.length>600?t.slice(0,600)+" …":t;n.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>n.classList.remove("show"),Math.min(15000,4000+t.length*60))}
+$("#toast").onclick=()=>{$("#toast").classList.remove("show");showTab("chat")};
+
+// Vorlesen: nur Antworten auf Sprachbefehle, und nur wenn gewünscht
+window.miraSpeakNext=false;
+function speak(t){
+ if(!window.miraSpeakNext)return;window.miraSpeakNext=false;
+ if(!$("#speak").checked||!("speechSynthesis" in window))return;
+ try{const s=t.split("\n\nQuelle:")[0].replace(/[•„“]/g,"").slice(0,400);
+  const u=new SpeechSynthesisUtterance(s);u.lang="de-DE";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+}
+function say(t,link,me,lab){const b=el("div","b"+(me?" me":""),t);
+ if(link&&/^https:\/\//.test(link)){b.append(document.createElement("br"));const a=el("a","",lab||"Suche öffnen");a.href=link;a.target="_blank";a.rel="noopener noreferrer";b.append(a)}
+ $("#log").append(b);$("#log").scrollTop=1e9;
+ if(!me){if(!chatVisible())toast(t);speak(t)}
 }
 
 function addItems(txt){
- const p=txt.split(/\s*(?:,|\bund\b)\s*/).map(s=>s.trim()).filter(Boolean);
+ const p=txt.split(/\s*(?:,|\bund\b)\s*/).map(s=>s.trim().slice(0,MAXLEN)).filter(Boolean);
  if(!p.length)return say("Was soll auf die Liste?");
  p.forEach(x=>items.push({t:cap(x),done:false}));persist();
- say(p.join(", ")+(p.length>1?" stehen":" steht")+" jetzt auf der Liste.");
+ say(p.map(cap).join(", ")+(p.length>1?" stehen":" steht")+" jetzt auf der Liste.");
 }
 function listText(){const o=items.filter(i=>!i.done);return o.length?"Einkaufsliste:\n"+o.map(i=>"• "+i.t).join("\n"):""}
 async function sendList(){
- const t=listText();if(!t)return say("Die Liste ist leer, es gibt nichts zu senden.");
- try{if(navigator.share){await navigator.share({text:t});return say("Liste ist bereit zum Senden.")}}catch(e){if(e.name==="AbortError")return}
- try{navigator.clipboard.writeText(t)}catch(e){}
+ const t=listText();if(!t)return say("Die Liste ist leer, es gibt nichts zu teilen.");
+ try{if(navigator.share){await navigator.share({text:t});return say("Liste ist bereit zum Teilen.")}}catch(e){if(e.name==="AbortError")return}
+ try{await navigator.clipboard.writeText(t)}catch(e){}
  window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank","noopener");
- say("Ich habe WhatsApp geöffnet. Wähle dort dein Handy oder dich selbst aus. Der Text liegt außerdem in der Zwischenablage.");
+ say("Ich habe WhatsApp geöffnet. Der Text liegt außerdem in der Zwischenablage.");
 }
 
 const WB="https://de.wikibooks.org/w/api.php?format=json&origin=*&";
-async function jget(u){const r=await fetch(u);if(!r.ok)throw 0;return r.json()}
+async function jget(u){const r=await fetch(u,{referrerPolicy:"no-referrer"});if(!r.ok)throw 0;return r.json()}
 function htmlToText(h){
  const d=new DOMParser().parseFromString(h,"text/html");
  d.querySelectorAll("style,script,.mw-editsection,.toc,#toc,.noprint,sup.reference,.navbox,.mw-empty-elt,img").forEach(n=>n.remove());
@@ -170,7 +225,6 @@ function htmlToText(h){
 function fallbackSearch(t){
  const u="https://duckduckgo.com/?kl=de-de&q="+encodeURIComponent(t);
  say("Dazu habe ich keine direkte Antwort. Hier ist die Websuche, bestellt wird nichts:",u);
- try{window.open(u,"_blank","noopener")}catch(e){}
 }
 const short=h=>h.replace(/^Kochbuch\/\s*/,"");
 async function recipe(t){
@@ -185,7 +239,7 @@ async function recipe(t){
   let x=htmlToText(p.parse.text["*"]);if(x.length>4000)x=x.slice(0,4000)+" …";
   const more=hits.filter(h=>h!==pick).slice(0,3).map(short);
   say(short(pick)+"\n\n"+x+"\n\nQuelle: Wikibooks Kochbuch (CC BY-SA)"+(more.length?"\nWeitere Treffer: "+more.join(", ")+". Sag zum Beispiel: Rezept "+more[0]:""),
-   "https://de.wikibooks.org/wiki/"+encodeURI(pick.replace(/ /g,"_")),false,"Rezept auf Wikibooks öffnen");
+   "https://de.wikibooks.org/wiki/"+encodeURIComponent(pick.replace(/ /g,"_")).replace(/%2F/g,"/"),false,"Rezept auf Wikibooks öffnen");
  }catch(e){fallbackSearch(t+" Rezept")}
 }
 async function lookup(t){
@@ -194,50 +248,11 @@ async function lookup(t){
   const pg=Object.values(d.query.pages)[0];
   if(!pg||!pg.extract)throw 0;
   say(pg.title+"\n\n"+pg.extract.slice(0,1500)+(pg.extract.length>1500?" …":"")+"\n\nQuelle: Wikipedia (CC BY-SA)",
-   "https://de.wikipedia.org/wiki/"+encodeURI(pg.title.replace(/ /g,"_")),false,"Ganzen Artikel öffnen");
+   "https://de.wikipedia.org/wiki/"+encodeURIComponent(pg.title.replace(/ /g,"_")),false,"Ganzen Artikel öffnen");
  }catch(e){fallbackSearch(t)}
 }
-function handle(raw){
- const q=raw.trim().toLowerCase().replace(/[.!?]+$/,"");let m;
- if(!q)return;
- if(/bestell|bezahl/.test(q)||(/\bkauf/.test(q)&&!/liste/.test(q)))
-  return say("Bestellen, Kaufen und Bezahlen kann ich nicht und werde es nie können. Ich kann dir aber etwas auf die Einkaufsliste setzen oder für dich suchen.");
- if(/(sende|senden|schicke|schick|schicken|teile).*(handy|liste)|(liste|einkaufsliste).*handy/.test(q))return sendList();
- if(/(leere|lösche|lösch)\s+(die\s+)?(einkaufs)?liste|liste leeren/.test(q)){items=[];persist();return say("Die Liste ist jetzt leer.")}
- if(/^(zeige|zeig|lies|was steht|was ist).*liste|^(einkaufs)?liste( anzeigen)?$/.test(q))
-  return say(listText()||"Die Liste ist leer.");
- if(/(lösche|lösch|streiche|streich|entferne|storniere).*termin/.test(q)){
-  const k=q.replace(/\b(lösche|lösch|streiche|streich|entferne|storniere|den|das|termin|am|um|bitte)\b/g,"").trim();
-  const i=k?events.findIndex(v=>v.t.toLowerCase().includes(k)):-1;
-  if(i<0)return say("Welchen Termin meinst du? Du kannst ihn auch rechts mit × löschen.");
-  const v=events.splice(i,1)[0];persist();return say("Termin „"+v.t+"“ ist gelöscht.");
- }
- if(m=q.match(/^(?:streiche|streich|lösche|lösch|entferne|nimm)\s+(.+?)(?:\s+(?:von|aus|auf)\s+(?:der|die|meiner)\s+(?:einkaufs)?liste)?$/)){
-  const k=m[1].replace(/^(die|den|das|der)\s+/,"");
-  const i=items.findIndex(x=>x.t.toLowerCase().includes(k));
-  if(i<0)return say("„"+cap(k)+"“ steht nicht auf der Liste.");
-  items.splice(i,1);persist();return say("„"+cap(k)+"“ ist von der Liste gestrichen.");
- }
- if(/termin|kalender|was steht an/.test(q)){
-  const w=when(q);
-  if(w.d){
-   const t=cap(w.rest.replace(/\b(neuer|neuen|termin|trage|trag|eintragen|ein|erinnere mich|ich habe|habe|mit|an|im|kalender)\b/g," ").replace(/\s+/g," ").trim())||"Termin";
-   events.push({d:w.d,h:w.h,t});persist();return say("Eingetragen: "+t+", "+label({d:w.d,h:w.h})+".");
-  }
-  if(/neu|trag|eintrag/.test(q))return say("Für welchen Tag? Zum Beispiel: Termin morgen um 10 Uhr Zahnarzt.");
-  const up=upcoming();return say(up.length?up.map(v=>label(v)+": "+v.t).join("\n"):"Es stehen keine Termine an.");
- }
- if(m=q.match(/^(.*?)\s*(?:auf|zu|zur|in|an)\s+(?:die|der|meine|unsere)?\s*(?:einkaufs)?liste\s*(?:setzen|schreiben|packen|hinzufügen|machen)?$/))
-  return addItems(m[1].replace(/^(setze|setz|schreibe|schreib|füge|füg|pack|packe|tue|tu|notiere|ich brauche|ich brauch|bitte)\s+/,"").replace(/\s+hinzu$/,""));
- if(m=q.match(/^(?:ich brauche|ich brauch|wir brauchen|wir brauchen noch|ich muss noch)\s+(.+)$/))return addItems(m[1]);
- if(/rezept|koche|kochen/.test(q)){
-  const t=q.replace(/\b(suche|such|zeige|zeig|mir|ein|eine|einen|das|nach|für|rezept|rezepte|wie|koche|kochen|ich|kann|man|zum|von|bitte)\b/g," ").replace(/\s+/g," ").trim();
-  return recipe(t||q);
- }
- if(m=q.match(/^(?:suche|such|recherchiere|google|finde)\s+(?:nach\s+)?(.+)$/)||q.match(/^((?:was|wer|wie|wo|wann|warum)\b.+)$/))return lookup(m[1]);
- say("Das habe ich nicht verstanden. Du kannst zum Beispiel sagen:\n• Milch und Brot auf die Einkaufsliste\n• Streiche Milch von der Liste\n• Sende die Liste ans Handy\n• Termin morgen um 10 Uhr Zahnarzt\n• Welche Termine habe ich\n• Suche Rezept Kürbissuppe");
-}
-function submit(){clearTimeout(tm);const v=$("#q").value;if(!v.trim())return;say(v,null,true);$("#q").value="";handle(v);$("#q").focus()}
+// handle() kommt aus nlu.js
+function submit(){clearTimeout(tm);const v=$("#q").value.slice(0,300);if(!v.trim())return;say(v,null,true);$("#q").value="";handle(v);$("#q").focus()}
 $("#go").onclick=submit;
 let tm;
 $("#q").addEventListener("keydown",e=>{if(e.key==="Enter")submit()});
@@ -245,33 +260,55 @@ $("#q").addEventListener("input",()=>{
  clearTimeout(tm);const i=$("#q"),k=/(^|\s)(senden|absenden|abschicken)[.!?,]*\s*$/i;
  if(k.test(i.value)){
   i.value=i.value.replace(k,"").trim();
-  if(/^(die\s+)?(einkaufs)?liste$/i.test(i.value))i.value="sende die liste";
+  if(/^(die\s+)?(einkaufs)?liste$/i.test(i.value))i.value="teile die liste";
   if(i.value)submit();return;
  }
  if($("#auto").checked&&i.value.trim())tm=setTimeout(submit,2500);
 });
 $("#send").onclick=sendList;
 $("#clean").onclick=()=>{items=items.filter(i=>!i.done);persist()};
+
+// Export / Import (z. B. vom alten Tablet aufs Handy)
+$("#export").onclick=async()=>{
+ const data=JSON.stringify({app:"mira",version:2,exported:new Date().toISOString(),items,events},null,1);
+ const name="mira-daten-"+iso(new Date())+".json";
+ try{const f=new File([data],name,{type:"application/json"});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Mira-Daten"});return}}catch(e){if(e.name==="AbortError")return}
+ const a=el("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download=name;document.body.append(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+};
+$("#import").onclick=()=>$("#importfile").click();
+$("#importfile").onchange=async e=>{
+ const f=e.target.files[0];e.target.value="";if(!f)return;
+ try{
+  if(f.size>1e6)throw new Error("Datei ist zu groß");
+  const d=JSON.parse(await f.text());
+  const ni=cleanItems(d.items),ne=cleanEvents(d.events);
+  if(!ni.length&&!ne.length)throw new Error("keine Einträge gefunden");
+  const seen=new Set(items.map(i=>i.t.toLowerCase()));ni.forEach(i=>{if(!seen.has(i.t.toLowerCase()))items.push(i)});
+  const seenE=new Set(events.map(v=>v.d+v.h+v.t));ne.forEach(v=>{if(!seenE.has(v.d+v.h+v.t))events.push(v)});
+  persist();say("Import fertig: "+ni.length+" Listeneinträge und "+ne.length+" Termine gelesen, doppelte übersprungen.");
+ }catch(err){say("Import hat nicht geklappt: "+(err&&err.message?err.message:"Datei nicht lesbar"))}
+ $("#menu").classList.remove("open");
+};
+
 render();
-say("Hallo, ich bin Mira. Ich führe deine Einkaufsliste und deine Termine und suche für dich im Internet. Bestellen oder Kaufen mache ich nicht.\nSag zum Beispiel: Milch und Brot auf die Einkaufsliste.");
+say("Hallo, ich bin Mira. Ich führe eure Einkaufsliste und eure Termine und suche Rezepte und Wissen. Bestellen oder Kaufen mache ich nicht.\nSchalte oben das Mikrofon ein und sag „Hey Mira“.");
 </script>
 <script src="vosk.js"></script>
 <script src="nlu.js"></script>
 <script src="wake.js"></script>
 <script>
 (()=>{
- const $=s=>document.querySelector(s);
  const menu=$("#menu");
  $("#menubtn").onclick=()=>menu.classList.toggle("open");
  $("#menuclose").onclick=()=>menu.classList.remove("open");
- const full=async()=>{try{await document.documentElement.requestFullscreen();try{await screen.orientation.lock("landscape")}catch(e){}}catch(e){}};
+ const full=async()=>{try{await document.documentElement.requestFullscreen()}catch(e){}};
  $("#fs").onclick=()=>{full();menu.classList.remove("open")};
- $("#mic").addEventListener("click",()=>{if(!document.fullscreenElement&&!matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches)full()});
  const tick=()=>{const d=new Date();$("#clock").textContent=d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});$("#date").textContent=d.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})};
  tick();setInterval(tick,20000);
- for(const id of ["auto","showheard"]){const c=$("#"+id);
-  try{const v=localStorage.getItem("mira."+id);if(v!==null)c.checked=v==="1"}catch(e){}
-  c.addEventListener("change",()=>{try{localStorage.setItem("mira."+id,c.checked?"1":"0")}catch(e){}})}
+ // Nach Mitternacht neu zeichnen, damit vergangene Termine verschwinden
+ let day=iso(new Date());setInterval(()=>{const t=iso(new Date());if(t!==day){day=t;render()}},60000);
 })();
 </script>
 </body></html>
